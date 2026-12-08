@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using NusaStarter.Domain.Entities;
 using NusaStarter.Domain.Identity;
 
@@ -28,9 +29,34 @@ public static class SeedData
         {
             await db.Database.EnsureCreatedAsync();
         }
+        else if (!db.Database.GetMigrations().Any())
+        {
+            // Belum ada migrasi sama sekali — template baru di-clone dan
+            // `dotnet ef migrations add InitialCreate` belum dijalankan.
+            // Buat skema langsung agar run pertama tetap jalan.
+            // Catatan: database yang dibuat dengan cara ini harus dihapus
+            // dulu sebelum migrasi pertama ditambahkan (lihat README).
+            var logger = scope.ServiceProvider.GetService<ILoggerFactory>()?.CreateLogger("SeedData");
+            logger?.LogWarning(
+                "Tidak ada migrasi EF Core. Membuat skema dengan EnsureCreatedAsync. " +
+                "Jalankan 'dotnet ef migrations add InitialCreate' sebelum run pertama di proyek baru.");
+            await db.Database.EnsureCreatedAsync();
+        }
         else
         {
-            await db.Database.MigrateAsync();
+            try
+            {
+                await db.Database.MigrateAsync();
+            }
+            catch (InvalidOperationException ex)
+            {
+                // Hanya kesalahan migrasi yang ditangkap; kesalahan koneksi
+                // atau SQL lain tetap dilempar supaya tidak tersembunyi.
+                var logger = scope.ServiceProvider.GetService<ILoggerFactory>()?.CreateLogger("SeedData");
+                logger?.LogWarning(ex,
+                    "MigrateAsync gagal, lanjut dengan EnsureCreatedAsync sebagai fallback.");
+                await db.Database.EnsureCreatedAsync();
+            }
         }
 
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();

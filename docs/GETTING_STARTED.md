@@ -36,17 +36,19 @@ docker compose down -v
 
 Edit `src/NusaStarter.Api/appsettings.Development.json` — isi connection string SQL Server lokal dan `Jwt:Secret` minimal 32 karakter (jangan pakai placeholder di produksi).
 
-```bash
-dotnet restore
-dotnet run --project src/NusaStarter.Api
-```
-
-Migrasi database dijalankan otomatis saat startup oleh `SeedData`. Kalau mau buat migrasi sendiri:
+**Langkah wajib sebelum run pertama — buat migrasi.** Folder `Migrations` memang belum ada di repo ini, jadi jalankan:
 
 ```bash
 dotnet tool install --global dotnet-ef
-dotnet ef migrations add Initial --project src/NusaStarter.Infrastructure --startup-project src/NusaStarter.Api
+dotnet ef migrations add InitialCreate --project src/NusaStarter.Infrastructure --startup-project src/NusaStarter.Api
 dotnet ef database update --project src/NusaStarter.Infrastructure --startup-project src/NusaStarter.Api
+```
+
+Migrasi database dijalankan otomatis saat startup oleh `SeedData`. Kalau migrasi belum dibuat, startup memakai fallback `EnsureCreatedAsync` (dengan warning di log) agar run pertama tetap jalan — tapi database yang dibuat dengan cara itu harus dihapus dulu sebelum migrasi pertama ditambahkan.
+
+```bash
+dotnet restore
+dotnet run --project src/NusaStarter.Api
 ```
 
 ## 4. Login admin demo
@@ -106,3 +108,5 @@ Test unit memakai xUnit + FluentAssertions. Test integration memakai `WebApplica
 - **SQL Server tidak bisa connect di Docker:** pastikan `SA_PASSWORD` di `.env` memenuhi syarat password SQL Server (minimal 8 karakter, ada huruf besar, kecil, dan angka/simbol).
 - **Port 5000 sudah dipakai:** ubah mapping di `docker-compose.yml` (misal `"5001:8080"`).
 - **`Jwt:Secret belum dikonfigurasi`:** isi `Jwt:Secret` di `appsettings.Development.json` atau environment `Jwt__Secret` dengan string acak minimal 32 karakter.
+- **Request dari frontend ditolak CORS:** isi `Cors:AllowedOrigins` di `appsettings.Development.json` dengan origin frontend-mu (misal `http://localhost:3000`). Di Development, kalau daftar origin kosong, API mengizinkan semua origin — di luar Development, daftar kosong berarti tidak ada origin yang diizinkan.
+- **Seed gagal `Password admin seed belum diisi`:** isi environment `SEED_ADMIN_PASSWORD` atau `Seed:AdminPassword` di konfigurasi. Password demo `Admin123!` hanya berlaku di Development.

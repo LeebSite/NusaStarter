@@ -15,7 +15,10 @@ Template API .NET yang siap produksi untuk memulai proyek baru dalam 10 menit �
 - Role + Permission (`users.read`, `products.create`, dan seterusnya)
 - Audit otomatis, soft delete, pagination + search + sorting generik
 - Validasi FluentValidation, Result pattern, ProblemDetails, global exception handler
-- Rate limiting login, health check `/health`, Serilog, Swagger/OpenAPI + Scalar
+- Rate limiting login, register, dan refresh (5/menit), health check `/health`, Serilog, Swagger/OpenAPI + Scalar
+- Otorisasi berbasis policy permission — endpoint produk memakai policy `products.read/create/update/delete`; role User hanya bisa baca produk
+- Refresh token disimpan sebagai hash SHA256 (bukan plaintext) dan permission ikut terbawa setelah refresh
+- CORS dibaca dari konfigurasi `Cors:AllowedOrigins`, bukan `AllowAnyOrigin`
 - Contoh modul Products lengkap (CRUD) sebagai pola copy-paste fitur baru
 - Test unit + integration, GitHub Actions CI, Docker + docker-compose (API + SQL Server)
 
@@ -41,7 +44,15 @@ dotnet restore
 dotnet run --project src/NusaStarter.Api
 ```
 
-Pastikan connection string di `appsettings.Development.json` menunjuk ke SQL Server lokalmu, lalu jalankan migrasi (otomatis saat seed di startup).
+Pastikan connection string di `appsettings.Development.json` menunjuk ke SQL Server lokalmu, lalu buat migrasi pertama (wajib — folder `Migrations` belum ada di repo):
+
+```bash
+dotnet tool install --global dotnet-ef
+dotnet ef migrations add InitialCreate --project src/NusaStarter.Infrastructure --startup-project src/NusaStarter.Api
+dotnet ef database update --project src/NusaStarter.Infrastructure --startup-project src/NusaStarter.Api
+```
+
+Migrasi juga dijalankan otomatis saat seed di startup. Kalau migrasi belum dibuat, startup memakai fallback `EnsureCreatedAsync` (dengan warning di log) agar run pertama tetap jalan — tapi database yang dibuat dengan cara itu harus dihapus dulu sebelum migrasi pertama ditambahkan, karena EF Core tidak bisa menggabungkan skema `EnsureCreated` dengan migrasi.
 
 ### Login admin demo
 
@@ -112,6 +123,14 @@ dotnet ef migrations add NamaMigrasi --project src/NusaStarter.Infrastructure --
 docker compose up --build
 docker compose down -v   # hapus juga volume database
 ```
+
+## CI GitHub Actions (tambah manual)
+
+File `.github/workflows/ci.yml` belum ada di repo ini — file workflow tidak bisa dibuat lewat GitHub App yang dipakai untuk push awal. Tambahkan manual lewat web GitHub: **Add file → Create new file**, path `.github/workflows/ci.yml`, lalu salin isi file yang sama dari template (atau dari clone lokal). Isinya: build + test di .NET 10 setiap push dan pull request ke `main`.
+
+## Batasan yang diketahui
+
+- Handler mengakses database lewat `IAppDbContext` yang mengekspos `DbSet<T>` langsung, bukan lewat repository. Ini disengaja untuk kesederhanaan template, tapi berarti aturan query (misal filter tenant) tidak terpusat — kalau proyekmu butuh itu, bungkus akses data di repository.
 
 ## Topics yang disarankan di GitHub
 
