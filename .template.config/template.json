@@ -1,0 +1,28 @@
+{
+    "$schema": "http://json.schemastore.org/template",
+    "author": "Muhammad Ghalib Pradipa",
+    "classifications": [
+        "Web",
+        "API",
+        "Clean Architecture",
+        "Starter Kit"
+    ],
+    "description": "Production-ready ASP.NET Core 10 Clean Architecture starter kit with JWT Auth, Roles & Permissions, Audit Log, and Docker.",
+    "identity": "NusaStarter",
+    "name": "NusaStarter",
+    "preferNameDirectory": true,
+    "shortName": "nusastarter",
+    "sourceName": "NusaStarter",
+    "symbols": {
+        "Framework": {
+            "datatype": "string",
+            "defaultValue": "net10.0",
+            "description": "Target framework.",
+            "type": "parameter"
+        }
+    },
+    "tags": {
+        "language": "C#",
+        "type": "project"
+    }
+}
