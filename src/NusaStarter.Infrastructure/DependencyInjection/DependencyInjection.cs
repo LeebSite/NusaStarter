@@ -2,6 +2,7 @@ using System.Text;
 using NusaStarter.Application.Common.Interfaces;
 using NusaStarter.Domain.Identity;
 using NusaStarter.Infrastructure.Persistence;
+using NusaStarter.Infrastructure.Persistence.Seed;
 using NusaStarter.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -74,7 +75,17 @@ public static class DependencyInjection
             };
         });
 
-        services.AddAuthorization();
+        // Satu policy per permission. Nama policy sama dengan key permission,
+        // dan mensyaratkan claim "permission" dengan nilai tersebut di JWT.
+        // Daftar permission-nya satu sumber kebenaran di SeedData.PermissionKeys.
+        services.AddAuthorization(options =>
+        {
+            foreach (var permission in SeedData.PermissionKeys)
+            {
+                options.AddPolicy(permission, policy =>
+                    policy.RequireClaim("permission", permission));
+            }
+        });
         services.AddHttpContextAccessor();
         services.AddSingleton<IDateTimeService, DateTimeService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();

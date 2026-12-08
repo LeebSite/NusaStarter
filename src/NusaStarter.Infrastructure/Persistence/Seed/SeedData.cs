@@ -67,6 +67,16 @@ public static class SeedData
             await db.SaveChangesAsync();
         }
 
+        // Role User hanya boleh membaca produk — tidak bisa buat, ubah, atau hapus.
+        var userRole = await roleManager.FindByNameAsync("User");
+        var readProducts = allPermissions.FirstOrDefault(p => p.Key == "products.read");
+        if (userRole is not null && readProducts is not null
+            && !await db.RolePermissions.AnyAsync(rp => rp.RoleId == userRole.Id && rp.PermissionId == readProducts.Id))
+        {
+            db.RolePermissions.Add(new RolePermission { RoleId = userRole.Id, PermissionId = readProducts.Id });
+            await db.SaveChangesAsync();
+        }
+
         // Password admin HANYA dari environment SEED_ADMIN_PASSWORD
         // atau konfigurasi Seed:AdminPassword (appsettings.Development.json).
         // Tidak ada lagi fallback diam-diam ke password default.

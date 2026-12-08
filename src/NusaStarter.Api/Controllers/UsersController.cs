@@ -28,7 +28,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "users.read")]
     public async Task<IActionResult> List([FromQuery] PaginationParams p, CancellationToken ct)
     {
         var result = await _sender.Send(new ListUsersQuery(p), ct);
