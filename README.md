@@ -1,0 +1,126 @@
+# NusaStarter
+
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Build](https://github.com/LeebSite/NusaStarter/actions/workflows/ci.yml/badge.svg)](https://github.com/LeebSite/NusaStarter/actions/workflows/ci.yml)
+
+Template API .NET yang siap produksi untuk memulai proyek baru dalam 10 menit — tanpa setup auth, role, dan validasi dari nol lagi.
+
+> Production-ready ASP.NET Core 10 Clean Architecture starter kit with JWT Auth, Roles & Permissions, Audit Log, and Docker.
+
+## Isi v1
+
+- Clean Architecture 4 layer: Domain, Application, Infrastructure, Api
+- Auth JWT + refresh token (access 15 menit, refresh 7 hari), ASP.NET Core Identity
+- Role + Permission (`users.read`, `products.create`, dan seterusnya)
+- Audit otomatis, soft delete, pagination + search + sorting generik
+- Validasi FluentValidation, Result pattern, ProblemDetails, global exception handler
+- Rate limiting login, health check `/health`, Serilog, Swagger/OpenAPI + Scalar
+- Contoh modul Products lengkap (CRUD) sebagai pola copy-paste fitur baru
+- Test unit + integration, GitHub Actions CI, Docker + docker-compose (API + SQL Server)
+
+## Quick Start — 3 langkah
+
+### Opsi A: Docker (paling cepat)
+
+```bash
+git clone https://github.com/LeebSite/NusaStarter.git
+cd NusaStarter
+cp .env.example .env
+docker compose up --build
+```
+
+Buka `http://localhost:5000/scalar/v1` untuk coba API.
+
+### Opsi B: dotnet run (butuh SQL Server lokal)
+
+```bash
+git clone https://github.com/LeebSite/NusaStarter.git
+cd NusaStarter
+dotnet restore
+dotnet run --project src/NusaStarter.Api
+```
+
+Pastikan connection string di `appsettings.Development.json` menunjuk ke SQL Server lokalmu, lalu jalankan migrasi (otomatis saat seed di startup).
+
+### Login admin demo
+
+```
+Email:    admin@demo.id
+Password: Admin123!
+```
+
+Password di atas hanya untuk development. Di produksi, isi `SEED_ADMIN_PASSWORD` dari environment dan ganti segera setelah login pertama.
+
+Contoh login:
+
+```bash
+curl -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@demo.id","password":"Admin123!"}'
+```
+
+## Struktur folder
+
+```
+src/
+  NusaStarter.Domain/         # Entity, Identity, tanpa dependensi luar
+  NusaStarter.Application/    # Use case (MediatR), validator, Result
+  NusaStarter.Infrastructure/ # DbContext, Identity, JWT, Seed
+  NusaStarter.Api/            # Controller, Program.cs, middleware
+tests/
+  NusaStarter.Tests.Unit/
+  NusaStarter.Tests.Integration/
+docs/
+  ARCHITECTURE.md
+  GETTING_STARTED.md
+  ADD_FEATURE.md
+```
+
+Penjelasan lengkap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+## Cara tambah fitur baru
+
+Salin folder `src/NusaStarter.Application/Features/Products` menjadi fitur barumu, lalu ikuti langkah di [docs/ADD_FEATURE.md](docs/ADD_FEATURE.md). Polanya sama: Command/Query + Validator + Handler + DTO + Controller.
+
+## Cara ganti database ke PostgreSQL
+
+1. Tambah package `Npgsql.EntityFrameworkCore.PostgreSQL` ke project Infrastructure.
+2. Di `src/NusaStarter.Infrastructure/DependencyInjection/DependencyInjection.cs`, ganti `options.UseSqlServer(...)` menjadi `options.UseNpgsql(connectionString)`.
+3. Ganti connection string di `appsettings.json` dan `docker-compose.yml` ke PostgreSQL.
+4. Hapus folder `Migrations` lama (jika ada), lalu buat migrasi baru: `dotnet ef migrations add Initial --project src/NusaStarter.Infrastructure --startup-project src/NusaStarter.Api`
+
+Detail: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
+
+## Pakai sebagai template `dotnet new`
+
+```bash
+dotnet new install NusaStarter
+dotnet new nusastarter -n TokoSaya
+cd TokoSaya
+dotnet run --project src/NusaStarter.Api
+```
+
+Atau klik **Use this template** di halaman GitHub repo ini.
+
+## Perintah yang sering dipakai
+
+```bash
+dotnet build
+dotnet test
+dotnet ef migrations add NamaMigrasi --project src/NusaStarter.Infrastructure --startup-project src/NusaStarter.Api
+docker compose up --build
+docker compose down -v   # hapus juga volume database
+```
+
+## Topics yang disarankan di GitHub
+
+`aspnet-core`, `dotnet`, `clean-architecture`, `starter-kit`, `boilerplate`, `cqrs`, `jwt`, `entity-framework-core`, `dotnet-template`
+
+## Kontribusi
+
+Baca [CONTRIBUTING.md](CONTRIBUTING.md). Cari label `good first issue` kalau baru pertama kali kontribusi.
+
+## Lisensi
+
+MIT — Copyright (c) 2026 Muhammad Ghalib Pradipa. Lihat [LICENSE](LICENSE).
