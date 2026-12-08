@@ -1,6 +1,7 @@
 # NusaStarter
 
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![Version: 1.0.0](https://img.shields.io/badge/version-1.0.0-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Build](https://github.com/LeebSite/NusaStarter/actions/workflows/ci.yml/badge.svg)](https://github.com/LeebSite/NusaStarter/actions/workflows/ci.yml)
 
@@ -8,7 +9,7 @@ Template API .NET yang siap produksi untuk memulai proyek baru dalam 10 menit â€
 
 > Production-ready ASP.NET Core 10 Clean Architecture starter kit with JWT Auth, Roles & Permissions, Audit Log, and Docker.
 
-## Isi v1
+## Isi v1.0.0
 
 - Clean Architecture 4 layer: Domain, Application, Infrastructure, Api
 - Auth JWT + refresh token (access 15 menit, refresh 7 hari), ASP.NET Core Identity
@@ -21,6 +22,10 @@ Template API .NET yang siap produksi untuk memulai proyek baru dalam 10 menit â€
 - CORS dibaca dari konfigurasi `Cors:AllowedOrigins`, bukan `AllowAnyOrigin`
 - Contoh modul Products lengkap (CRUD) sebagai pola copy-paste fitur baru
 - Test unit + integration, GitHub Actions CI, Docker + docker-compose (API + SQL Server)
+
+## Rilis
+
+Rilis stabil pertama: **v1.0.0**. Lihat catatan perubahan lengkap di [CHANGELOG.md](CHANGELOG.md) dan halaman [Releases](https://github.com/LeebSite/NusaStarter/releases).
 
 ## Quick Start â€” 3 langkah
 
