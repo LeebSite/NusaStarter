@@ -1,0 +1,15 @@
+using NusaStarter.Domain.Entities;
+using NusaStarter.Domain.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace NusaStarter.Application.Common.Interfaces;
+
+public interface IAppDbContext
+{
+    DbSet<Product> Products { get; }
+    DbSet<RefreshToken> RefreshTokens { get; }
+    DbSet<Permission> Permissions { get; }
+    DbSet<RolePermission> RolePermissions { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}
