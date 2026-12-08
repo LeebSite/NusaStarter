@@ -44,6 +44,16 @@ public static class DependencyInjection
         var jwtSecret = config["Jwt:Secret"]
             ?? throw new InvalidOperationException("Jwt:Secret belum dikonfigurasi. Isi di appsettings / environment.");
 
+        // Gagal cepat dengan pesan yang jelas kalau secret masih placeholder
+        // atau terlalu pendek — jangan sampai aplikasi jalan dengan secret lemah.
+        if (jwtSecret.Length < 32)
+        {
+            throw new InvalidOperationException(
+                "Jwt:Secret harus diisi secret acak minimal 32 karakter via " +
+                "appsettings.Development.json atau environment Jwt__Secret. " +
+                "Jangan pakai placeholder di appsettings.json.");
+        }
+
         services.AddAuthentication(options =>
         {
             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

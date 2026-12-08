@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace NusaStarter.Infrastructure.Persistence.Seed;
 
@@ -66,12 +67,26 @@ public static class SeedData
             await db.SaveChangesAsync();
         }
 
-        // Password admin HANYA dari environment / appsettings.Development.
-        // Nilai fallback di bawah ini hanya untuk development lokal.
-        // JANGAN pakai di produksi — isi SEED_ADMIN_PASSWORD di environment.
+        // Password admin HANYA dari environment SEED_ADMIN_PASSWORD
+        // atau konfigurasi Seed:AdminPassword (appsettings.Development.json).
+        // Tidak ada lagi fallback diam-diam ke password default.
         var adminPassword = Environment.GetEnvironmentVariable("SEED_ADMIN_PASSWORD")
-            ?? config["Seed:AdminPassword"]
-            ?? "Admin123!";
+            ?? config["Seed:AdminPassword"];
+
+        if (string.IsNullOrWhiteSpace(adminPassword))
+        {
+            var environment = scope.ServiceProvider.GetService<IHostEnvironment>();
+            if (environment is null || !environment.IsDevelopment())
+            {
+                throw new InvalidOperationException(
+                    "Password admin seed belum diisi. Isi SEED_ADMIN_PASSWORD di environment " +
+                    "atau Seed:AdminPassword di konfigurasi sebelum menjalankan aplikasi.");
+            }
+
+            // Development saja: fallback agar `dotnet run` pertama langsung jalan.
+            adminPassword = "Admin123!";
+        }
+
         const string adminEmail = "admin@demo.id";
 
         var admin = await userManager.FindByEmailAsync(adminEmail);
