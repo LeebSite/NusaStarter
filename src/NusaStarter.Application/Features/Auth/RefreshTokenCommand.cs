@@ -1,10 +1,11 @@
-using NusaStarter.Application.Common.Interfaces;
-using NusaStarter.Application.Common.Models;
-using NusaStarter.Domain.Identity;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using NusaStarter.Application.Common.Interfaces;
+using NusaStarter.Application.Common.Models;
+using NusaStarter.Application.Common.Permissions;
+using NusaStarter.Domain.Identity;
 
 namespace NusaStarter.Application.Features.Auth;
 
@@ -48,7 +49,8 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, R
         stored.RevokedAt = _clock.UtcNow;
 
         var roles = await _users.GetRolesAsync(user);
-        var accessToken = _tokens.GenerateAccessToken(user, roles, []);
+        var permissions = await PermissionLoader.LoadForRolesAsync(_db, roles, cancellationToken);
+        var accessToken = _tokens.GenerateAccessToken(user, roles, permissions);
         var newRefresh = _tokens.GenerateRefreshToken(user.Id);
         _db.RefreshTokens.Add(newRefresh);
         await _db.SaveChangesAsync(cancellationToken);

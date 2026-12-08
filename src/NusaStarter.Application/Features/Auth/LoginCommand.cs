@@ -1,10 +1,10 @@
-using NusaStarter.Application.Common.Interfaces;
-using NusaStarter.Application.Common.Models;
-using NusaStarter.Domain.Identity;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+using NusaStarter.Application.Common.Interfaces;
+using NusaStarter.Application.Common.Models;
+using NusaStarter.Application.Common.Permissions;
+using NusaStarter.Domain.Identity;
 
 namespace NusaStarter.Application.Features.Auth;
 
@@ -49,13 +49,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, Result<AuthResp
         }
 
         var roles = await _users.GetRolesAsync(user);
-        var permissions = await _db.RolePermissions
-            .Include(rp => rp.Role)
-            .Include(rp => rp.Permission)
-            .Where(rp => roles.Contains(rp.Role.Name!))
-            .Select(rp => rp.Permission.Key)
-            .Distinct()
-            .ToListAsync(cancellationToken);
+        var permissions = await PermissionLoader.LoadForRolesAsync(_db, roles, cancellationToken);
 
         var accessToken = _tokens.GenerateAccessToken(user, roles, permissions);
         var refreshToken = _tokens.GenerateRefreshToken(user.Id);
