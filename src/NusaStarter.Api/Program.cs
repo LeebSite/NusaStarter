@@ -16,7 +16,7 @@ try
     var builder = WebApplication.CreateBuilder(args);
     builder.Host.UseSerilog();
 
-    builder.Services.AddApiServices();
+    builder.Services.AddApiServices(builder.Configuration, builder.Environment.IsDevelopment());
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
