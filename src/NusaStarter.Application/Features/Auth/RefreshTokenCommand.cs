@@ -36,9 +36,12 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, R
 
     public async Task<Result<AuthResponse>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
     {
+        // Di database hanya tersimpan hash, jadi token dari client
+        // harus di-hash dulu sebelum dicari.
+        var hash = _tokens.ComputeRefreshTokenHash(request.RefreshToken);
         var stored = await _db.RefreshTokens
             .Include(r => r.User)
-            .FirstOrDefaultAsync(r => r.Token == request.RefreshToken, cancellationToken);
+            .FirstOrDefaultAsync(r => r.Token == hash, cancellationToken);
 
         if (stored is null || !stored.IsActive)
         {
@@ -51,12 +54,12 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, R
         var roles = await _users.GetRolesAsync(user);
         var permissions = await PermissionLoader.LoadForRolesAsync(_db, roles, cancellationToken);
         var accessToken = _tokens.GenerateAccessToken(user, roles, permissions);
-        var newRefresh = _tokens.GenerateRefreshToken(user.Id);
-        _db.RefreshTokens.Add(newRefresh);
+        var (newStoredRefresh, newPlainRefresh) = _tokens.GenerateRefreshToken(user.Id);
+        _db.RefreshTokens.Add(newStoredRefresh);
         await _db.SaveChangesAsync(cancellationToken);
 
         return Result<AuthResponse>.Success(new AuthResponse(
-            accessToken, newRefresh.Token, _clock.UtcNow.AddMinutes(15),
+            accessToken, newPlainRefresh, _clock.UtcNow.AddMinutes(15),
             user.Id, user.FullName, user.Email!, roles.ToList()));
     }
 }

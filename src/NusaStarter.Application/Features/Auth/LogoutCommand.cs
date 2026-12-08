@@ -20,17 +20,20 @@ public class LogoutCommandHandler : IRequestHandler<LogoutCommand, Result>
 {
     private readonly IAppDbContext _db;
     private readonly IDateTimeService _clock;
+    private readonly ITokenService _tokens;
 
-    public LogoutCommandHandler(IAppDbContext db, IDateTimeService clock)
+    public LogoutCommandHandler(IAppDbContext db, IDateTimeService clock, ITokenService tokens)
     {
         _db = db;
         _clock = clock;
+        _tokens = tokens;
     }
 
     public async Task<Result> Handle(LogoutCommand request, CancellationToken cancellationToken)
     {
+        var hash = _tokens.ComputeRefreshTokenHash(request.RefreshToken);
         var stored = await _db.RefreshTokens
-            .FirstOrDefaultAsync(r => r.Token == request.RefreshToken, cancellationToken);
+            .FirstOrDefaultAsync(r => r.Token == hash, cancellationToken);
 
         if (stored is not null && stored.IsActive)
         {

@@ -55,12 +55,12 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Au
         var roles = await _users.GetRolesAsync(user);
         var permissions = await PermissionLoader.LoadForRolesAsync(_db, roles, cancellationToken);
         var accessToken = _tokens.GenerateAccessToken(user, roles, permissions);
-        var refreshToken = _tokens.GenerateRefreshToken(user.Id);
-        _db.RefreshTokens.Add(refreshToken);
+        var (storedRefresh, plainRefresh) = _tokens.GenerateRefreshToken(user.Id);
+        _db.RefreshTokens.Add(storedRefresh);
         await _db.SaveChangesAsync(cancellationToken);
 
         return Result<AuthResponse>.Success(new AuthResponse(
-            accessToken, refreshToken.Token, _clock.UtcNow.AddMinutes(15),
+            accessToken, plainRefresh, _clock.UtcNow.AddMinutes(15),
             user.Id, user.FullName, user.Email!, roles.ToList()));
     }
 }

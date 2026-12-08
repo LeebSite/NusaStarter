@@ -2,10 +2,10 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using NusaStarter.Application.Common.Interfaces;
-using NusaStarter.Domain.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
+using NusaStarter.Application.Common.Interfaces;
+using NusaStarter.Domain.Identity;
 
 namespace NusaStarter.Infrastructure.Services;
 
@@ -51,15 +51,27 @@ public class TokenService : ITokenService
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    public RefreshToken GenerateRefreshToken(Guid userId)
+    public (RefreshToken Stored, string PlainToken) GenerateRefreshToken(Guid userId)
     {
         var bytes = RandomNumberGenerator.GetBytes(64);
-        return new RefreshToken
+        var plainToken = Convert.ToBase64String(bytes);
+
+        var stored = new RefreshToken
         {
-            Token = Convert.ToBase64String(bytes),
+            // Yang disimpan hanya hash. Kalau database bocor,
+            // hash ini tidak bisa dipakai langsung sebagai refresh token.
+            Token = ComputeRefreshTokenHash(plainToken),
             UserId = userId,
             ExpiresAt = _clock.UtcNow.AddDays(7),
             CreatedAt = _clock.UtcNow
         };
+
+        return (stored, plainToken);
+    }
+
+    public string ComputeRefreshTokenHash(string plainToken)
+    {
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(plainToken));
+        return Convert.ToHexString(hash).ToLowerInvariant();
     }
 }
