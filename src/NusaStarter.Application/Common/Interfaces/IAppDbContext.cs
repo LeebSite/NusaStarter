@@ -1,6 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using NusaStarter.Domain.Entities;
 using NusaStarter.Domain.Identity;
-using Microsoft.EntityFrameworkCore;
 
 namespace NusaStarter.Application.Common.Interfaces;
 

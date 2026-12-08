@@ -1,8 +1,8 @@
-using NusaStarter.Application.Common.Models;
-using NusaStarter.Domain.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using NusaStarter.Application.Common.Models;
+using NusaStarter.Domain.Identity;
 
 namespace NusaStarter.Application.Features.Users;
 

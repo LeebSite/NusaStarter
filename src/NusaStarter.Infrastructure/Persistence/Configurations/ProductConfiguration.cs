@@ -1,6 +1,6 @@
-using NusaStarter.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using NusaStarter.Domain.Entities;
 
 namespace NusaStarter.Infrastructure.Persistence.Configurations;
 

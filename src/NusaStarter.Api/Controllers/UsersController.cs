@@ -1,8 +1,8 @@
-using NusaStarter.Application.Common.Models;
-using NusaStarter.Application.Features.Users;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NusaStarter.Application.Common.Models;
+using NusaStarter.Application.Features.Users;
 
 namespace NusaStarter.Api.Controllers;
 

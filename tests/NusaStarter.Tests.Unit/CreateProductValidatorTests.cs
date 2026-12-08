@@ -1,5 +1,5 @@
-using NusaStarter.Application.Features.Products;
 using FluentAssertions;
+using NusaStarter.Application.Features.Products;
 
 namespace NusaStarter.Tests.Unit;
 

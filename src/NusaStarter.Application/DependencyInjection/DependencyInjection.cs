@@ -1,6 +1,6 @@
-using NusaStarter.Application.Common.Behaviors;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using NusaStarter.Application.Common.Behaviors;
 
 namespace NusaStarter.Application.DependencyInjection;
 

@@ -1,8 +1,8 @@
+using FluentValidation;
+using MediatR;
 using NusaStarter.Application.Common.Interfaces;
 using NusaStarter.Application.Common.Models;
 using NusaStarter.Domain.Entities;
-using FluentValidation;
-using MediatR;
 
 namespace NusaStarter.Application.Features.Products;
 

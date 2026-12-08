@@ -1,6 +1,6 @@
 using System.Security.Claims;
-using NusaStarter.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Http;
+using NusaStarter.Application.Common.Interfaces;
 
 namespace NusaStarter.Infrastructure.Services;
 

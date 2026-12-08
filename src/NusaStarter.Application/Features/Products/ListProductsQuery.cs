@@ -1,7 +1,7 @@
-using NusaStarter.Application.Common.Interfaces;
-using NusaStarter.Application.Common.Models;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using NusaStarter.Application.Common.Interfaces;
+using NusaStarter.Application.Common.Models;
 
 namespace NusaStarter.Application.Features.Products;
 

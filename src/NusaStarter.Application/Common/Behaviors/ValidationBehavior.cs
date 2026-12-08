@@ -1,6 +1,6 @@
-using NusaStarter.Application.Common.Models;
 using FluentValidation;
 using MediatR;
+using NusaStarter.Application.Common.Models;
 
 namespace NusaStarter.Application.Common.Behaviors;
 

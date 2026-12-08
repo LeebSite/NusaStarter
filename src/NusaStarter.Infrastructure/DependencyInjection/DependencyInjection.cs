@@ -1,15 +1,15 @@
 using System.Text;
-using NusaStarter.Application.Common.Interfaces;
-using NusaStarter.Domain.Identity;
-using NusaStarter.Infrastructure.Persistence;
-using NusaStarter.Infrastructure.Persistence.Seed;
-using NusaStarter.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using NusaStarter.Application.Common.Interfaces;
+using NusaStarter.Domain.Identity;
+using NusaStarter.Infrastructure.Persistence;
+using NusaStarter.Infrastructure.Persistence.Seed;
+using NusaStarter.Infrastructure.Services;
 
 namespace NusaStarter.Infrastructure.DependencyInjection;
 

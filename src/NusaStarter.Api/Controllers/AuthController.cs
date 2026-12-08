@@ -1,7 +1,7 @@
-using NusaStarter.Application.Features.Auth;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using NusaStarter.Application.Features.Auth;
 
 namespace NusaStarter.Api.Controllers;
 

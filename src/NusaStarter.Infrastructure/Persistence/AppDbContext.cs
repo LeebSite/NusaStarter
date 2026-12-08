@@ -1,9 +1,9 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using NusaStarter.Application.Common.Interfaces;
 using NusaStarter.Domain.Common;
 using NusaStarter.Domain.Entities;
 using NusaStarter.Domain.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
 
 namespace NusaStarter.Infrastructure.Persistence;
 
