@@ -110,3 +110,20 @@ Test unit memakai xUnit + FluentAssertions. Test integration memakai `WebApplica
 - **`Jwt:Secret belum dikonfigurasi`:** isi `Jwt:Secret` di `appsettings.Development.json` atau environment `Jwt__Secret` dengan string acak minimal 32 karakter.
 - **Request dari frontend ditolak CORS:** isi `Cors:AllowedOrigins` di `appsettings.Development.json` dengan origin frontend-mu (misal `http://localhost:3000`). Di Development, kalau daftar origin kosong, API mengizinkan semua origin — di luar Development, daftar kosong berarti tidak ada origin yang diizinkan.
 - **Seed gagal `Password admin seed belum diisi`:** isi environment `SEED_ADMIN_PASSWORD` atau `Seed:AdminPassword` di konfigurasi. Password demo `Admin123!` hanya berlaku di Development.
+
+## Provider database di v2
+
+Sejak v2, provider dipilih lewat konfigurasi `Database:Provider`, tanpa mengubah kode:
+
+- `SqlServer` adalah default. Connection string contoh: `Server=localhost,1433;Database=NusaStarterDb;User Id=sa;Password=...`
+- `PostgreSql` memakai Npgsql. Connection string contoh: `Host=localhost;Port=5432;Database=NusaStarterDb;Username=postgres;Password=...`
+
+Di Docker Compose, SQL Server tetap yang berjalan secara default. PostgreSQL tersedia sebagai profile opsional:
+
+```bash
+docker compose --profile postgres up
+```
+
+Untuk benar-benar memakai PostgreSQL dari API, set `DATABASE_PROVIDER=PostgreSql` dan ganti `ConnectionStrings__DefaultConnection` pada service `api` di `docker-compose.yml` ke format PostgreSQL dengan host `postgres`.
+
+Migrasi EF Core terpisah per provider. Migrasi yang dibuat untuk SQL Server tidak dipakai untuk PostgreSQL, begitu juga sebaliknya. Saat berganti provider, buat migrasi awal baru untuk provider tujuan, misalnya dengan folder output migrasi khusus provider tersebut, lalu jalankan `dotnet ef database update`. Jangan mencampur file migrasi dua provider dalam satu folder tanpa strategi yang jelas.

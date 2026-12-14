@@ -6,6 +6,7 @@ services:
     container_name: nusastarter-api
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      Database__Provider: "${DATABASE_PROVIDER:-SqlServer}"
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=NusaStarterDb;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=True"
       Jwt__Secret: "${JWT_SECRET:-CHANGE_ME_MIN_32_CHARACTERS_LONG_SECRET_FOR_DEV_ONLY}"
       Jwt__Issuer: "${JWT_ISSUER:-NusaStarter}"
@@ -36,5 +37,29 @@ services:
       retries: 10
       start_period: 20s
 
+  # Opsional: jalankan dengan `docker compose --profile postgres up`.
+  # Untuk memakai PostgreSQL, set DATABASE_PROVIDER=PostgreSql dan
+  # ganti ConnectionStrings__DefaultConnection di service api menjadi
+  # Host=postgres;Port=5432;Database=NusaStarterDb;Username=postgres;Password=...
+  postgres:
+    image: postgres:17-alpine
+    container_name: nusastarter-postgres
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-NusaStarterDb}"
+      POSTGRES_USER: "${POSTGRES_USER:-postgres}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-NusaStarterDb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
 volumes:
   sqlserver-data:
+  postgres-data:
