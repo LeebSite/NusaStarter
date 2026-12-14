@@ -147,3 +147,11 @@ Untuk S3-compatible, konfigurasi contoh ada di `Storage:S3` (`Endpoint`, `Bucket
 Background job memakai antrean `Channel` dan hosted service, tanpa package tambahan. Contohnya `POST /api/jobs/example` wajib login. Untuk job terjadwal, retry, dan dashboard, naikkan implementasi `IBackgroundJobQueue` ke Hangfire atau Quartz.
 
 Cache memakai `ICacheService`. Bila `ConnectionStrings:Redis` kosong, aplikasi memakai memory cache. Bila diisi, misalnya `localhost:6379`, aplikasi memakai Redis. Daftar Products di-cache satu menit dan dibersihkan saat produk dibuat, diubah, atau dihapus.
+
+## Observability di v2
+
+OpenTelemetry menginstrumentasikan request ASP.NET Core. Di Development, trace ditulis ke console. Untuk mengirim trace ke collector, isi `OpenTelemetry:OtlpEndpoint`, misalnya `http://localhost:4317`, lewat appsettings atau environment `OpenTelemetry__OtlpEndpoint`.
+
+Endpoint `GET /health` sekarang memeriksa database lewat DbContext, bukan hanya memastikan proses aplikasi hidup.
+
+Test arsitektur memeriksa arah dependensi assembly: Domain tidak bergantung ke layer lain, Application tidak bergantung ke Infrastructure dan Api. Integration test fitur v2 memakai database InMemory, email log-only, memory cache, dan folder upload sementara, jadi tidak butuh SMTP, Redis, atau S3 sungguhan. Testcontainers untuk database nyata belum ditambahkan dan dicatat sebagai pekerjaan berikutnya setelah build dan test dasar terbukti hijau.

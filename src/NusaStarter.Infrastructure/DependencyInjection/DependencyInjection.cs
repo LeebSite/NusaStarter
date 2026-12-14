@@ -130,6 +130,8 @@ public static class DependencyInjection
             services.AddDistributedMemoryCache();
         }
         services.AddSingleton<ICacheService, CacheService>();
+        services.AddHealthChecks()
+            .AddDbContextCheck<AppDbContext>("database");
 
         return services;
     }

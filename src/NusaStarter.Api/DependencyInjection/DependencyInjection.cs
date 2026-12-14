@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
+using OpenTelemetry.Trace;
 
 namespace NusaStarter.Api.DependencyInjection;
 
@@ -14,7 +15,24 @@ public static class DependencyInjection
         services.AddControllers();
         services.AddEndpointsApiExplorer();
         services.AddOpenApi();
-        services.AddHealthChecks();
+        // Health check database didaftarkan di Infrastructure.
+        // OpenTelemetry: console exporter di Development,
+        // OTLP bila OpenTelemetry:OtlpEndpoint diisi.
+        services.AddOpenTelemetry()
+            .WithTracing(tracing =>
+            {
+                tracing.AddAspNetCoreInstrumentation();
+                if (isDevelopment)
+                {
+                    tracing.AddConsoleExporter();
+                }
+
+                var otlpEndpoint = config["OpenTelemetry:OtlpEndpoint"];
+                if (!string.IsNullOrWhiteSpace(otlpEndpoint))
+                {
+                    tracing.AddOtlpExporter(options => options.Endpoint = new Uri(otlpEndpoint));
+                }
+            });
 
         // CORS dari konfigurasi "Cors:AllowedOrigins".
         // Di Development, kalau daftarnya kosong, baru dilonggarkan

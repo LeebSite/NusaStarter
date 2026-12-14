@@ -22,7 +22,10 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 ["Jwt:Secret"] = "TEST_SECRET_MIN_32_CHARACTERS_LONG_FOR_INTEGRATION_ONLY_123456",
                 ["Jwt:Issuer"] = "NusaStarter",
                 ["Jwt:Audience"] = "NusaStarter",
-                ["Seed:AdminPassword"] = "Admin123!"
+                ["Seed:AdminPassword"] = "Admin123!",
+                ["Email:Host"] = "",
+                ["Auth:RequireEmailConfirmation"] = "false",
+                ["Storage:LocalPath"] = Path.Combine(Path.GetTempPath(), "nusastarter-test-uploads")
             });
         });
 
