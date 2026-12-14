@@ -137,3 +137,13 @@ Endpoint baru: `POST /api/auth/resend-confirmation`, `POST /api/auth/confirm-ema
 Isi `App:BaseUrl` bila frontend punya halaman konfirmasi dan reset password, misalnya `http://localhost:3000`. Bila kosong, isi email berisi token yang bisa dikirim client ke endpoint di atas.
 
 `Auth:RequireEmailConfirmation` default `false`. Bila diubah menjadi `true`, pengguna yang emailnya belum terkonfirmasi tidak bisa login. Aktifkan hanya setelah pengiriman email benar-benar jalan.
+
+## Upload file, background job, dan cache di v2
+
+Upload file tersedia di `POST /api/files/upload` dengan form-data field `file`, wajib login. Implementasi bawaan menyimpan ke folder lokal dari `Storage:LocalPath`, dengan batas `Storage:MaxSizeMb` dan daftar `Storage:AllowedExtensions`. Nama file selalu dibuat baru memakai GUID.
+
+Untuk S3-compatible, konfigurasi contoh ada di `Storage:S3` (`Endpoint`, `Bucket`, `AccessKey`, `SecretKey`, `Region`). Implementasi S3 belum disertakan di v2 ini. Buat class baru yang mengimplementasikan `IFileStorageService`, lalu ganti registrasi di Infrastructure DependencyInjection. Jangan isi secret S3 asli di appsettings yang ter-commit, pakai environment.
+
+Background job memakai antrean `Channel` dan hosted service, tanpa package tambahan. Contohnya `POST /api/jobs/example` wajib login. Untuk job terjadwal, retry, dan dashboard, naikkan implementasi `IBackgroundJobQueue` ke Hangfire atau Quartz.
+
+Cache memakai `ICacheService`. Bila `ConnectionStrings:Redis` kosong, aplikasi memakai memory cache. Bila diisi, misalnya `localhost:6379`, aplikasi memakai Redis. Daftar Products di-cache satu menit dan dibersihkan saat produk dibuat, diubah, atau dihapus.

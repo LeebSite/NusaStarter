@@ -29,10 +29,12 @@ public class UpdateProductCommandValidator : AbstractValidator<UpdateProductComm
 public class UpdateProductCommandHandler : IRequestHandler<UpdateProductCommand, Result<ProductDto>>
 {
     private readonly IAppDbContext _db;
+    private readonly ICacheService _cache;
 
-    public UpdateProductCommandHandler(IAppDbContext db)
+    public UpdateProductCommandHandler(IAppDbContext db, ICacheService cache)
     {
         _db = db;
+        _cache = cache;
     }
 
     public async Task<Result<ProductDto>> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
@@ -50,6 +52,7 @@ public class UpdateProductCommandHandler : IRequestHandler<UpdateProductCommand,
         product.IsAvailable = request.IsAvailable;
 
         await _db.SaveChangesAsync(cancellationToken);
+        await _cache.RemoveByPrefixAsync("products:list:", cancellationToken);
         return Result<ProductDto>.Success(ProductDto.From(product));
     }
 }
