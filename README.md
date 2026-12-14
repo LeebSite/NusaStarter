@@ -1,7 +1,7 @@
 # NusaStarter
 
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![Version: 1.0.0](https://img.shields.io/badge/version-1.0.0-blue)](CHANGELOG.md)
+[![Version: 2.0.0](https://img.shields.io/badge/version-2.0.0-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Build](https://github.com/LeebSite/NusaStarter/actions/workflows/ci.yml/badge.svg)](https://github.com/LeebSite/NusaStarter/actions/workflows/ci.yml)
 
@@ -9,7 +9,7 @@ Template API .NET yang siap produksi untuk memulai proyek baru dalam 10 menit â€
 
 > Production-ready ASP.NET Core 10 Clean Architecture starter kit with JWT Auth, Roles & Permissions, Audit Log, and Docker.
 
-## Isi v1.0.0
+## Isi v2.0.0 (branch feat/v2, belum dirilis)
 
 - Clean Architecture 4 layer: Domain, Application, Infrastructure, Api
 - Auth JWT + refresh token (access 15 menit, refresh 7 hari), ASP.NET Core Identity
@@ -22,10 +22,14 @@ Template API .NET yang siap produksi untuk memulai proyek baru dalam 10 menit â€
 - CORS dibaca dari konfigurasi `Cors:AllowedOrigins`, bukan `AllowAnyOrigin`
 - Contoh modul Products lengkap (CRUD) sebagai pola copy-paste fitur baru
 - Test unit + integration, GitHub Actions CI, Docker + docker-compose (API + SQL Server)
+- Provider database bisa dipilih lewat `Database:Provider`: SQL Server (default) atau PostgreSQL
+- Konfirmasi email, lupa dan reset password, deteksi pemakaian ulang refresh token
+- Upload file lokal, background job ringan, caching memory atau Redis
+- OpenTelemetry, health check database, dan architecture test
 
 ## Rilis
 
-Rilis stabil pertama: **v1.0.0**. Lihat catatan perubahan lengkap di [CHANGELOG.md](CHANGELOG.md) dan halaman [Releases](https://github.com/LeebSite/NusaStarter/releases).
+Rilis stabil yang sudah terbit: **v1.0.0** di branch `main`. Branch `feat/v2` berisi persiapan **v2.0.0** dan belum di-merge atau dirilis. Merge dan rilis v2.0.0 menunggu build, test, migrasi, dan docker compose terbukti hijau di laptop pengelola. Lihat [CHANGELOG.md](CHANGELOG.md), [docs/MIGRASI_V2.md](docs/MIGRASI_V2.md), dan halaman [Releases](https://github.com/LeebSite/NusaStarter/releases).
 
 ## Quick Start â€” 3 langkah
 
@@ -101,12 +105,13 @@ Salin folder `src/NusaStarter.Application/Features/Products` menjadi fitur barum
 
 ## Cara ganti database ke PostgreSQL
 
-1. Tambah package `Npgsql.EntityFrameworkCore.PostgreSQL` ke project Infrastructure.
-2. Di `src/NusaStarter.Infrastructure/DependencyInjection/DependencyInjection.cs`, ganti `options.UseSqlServer(...)` menjadi `options.UseNpgsql(connectionString)`.
-3. Ganti connection string di `appsettings.json` dan `docker-compose.yml` ke PostgreSQL.
-4. Hapus folder `Migrations` lama (jika ada), lalu buat migrasi baru: `dotnet ef migrations add Initial --project src/NusaStarter.Infrastructure --startup-project src/NusaStarter.Api`
+Sejak v2, cukup ubah konfigurasi, tanpa mengubah kode:
 
-Detail: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
+1. Set `Database:Provider` menjadi `PostgreSql`, atau environment `Database__Provider=PostgreSql`.
+2. Ganti `ConnectionStrings:DefaultConnection` ke format PostgreSQL, misalnya `Host=localhost;Port=5432;Database=NusaStarterDb;Username=postgres;Password=...`
+3. Buat migrasi awal khusus PostgreSQL. Migrasi SQL Server dan PostgreSQL terpisah, jangan dicampur.
+
+Detail: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) dan [docs/MIGRASI_V2.md](docs/MIGRASI_V2.md)
 
 ## Pakai sebagai template `dotnet new`
 

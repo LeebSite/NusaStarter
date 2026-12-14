@@ -4,6 +4,27 @@ Semua perubahan penting pada proyek ini dicatat di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
+## [2.0.0] - Belum dirilis (branch feat/v2)
+
+Persiapan versi 2 di branch terpisah. Belum di-merge ke `main`, belum ada tag atau halaman Release v2.0.0.
+
+### Ditambahkan
+
+- Provider database resmi lewat `Database:Provider`: `SqlServer` sebagai default dan `PostgreSql` memakai Npgsql, lengkap dengan profile PostgreSQL opsional di Docker Compose
+- Konfirmasi email, kirim ulang konfirmasi, lupa password, dan reset password dengan respons generik
+- Layanan email SMTP dengan fallback log bila belum dikonfigurasi, dan `Auth:RequireEmailConfirmation` default `false`
+- Deteksi pemakaian ulang refresh token yang sudah dicabut: semua sesi aktif pengguna tersebut ikut dicabut
+- Upload file lokal dengan validasi ukuran dan ekstensi, endpoint wajib login, serta abstraksi untuk storage S3-compatible
+- Background job ringan memakai antrean `Channel` dan hosted service, dengan contoh endpoint job
+- Caching daftar Products memakai memory cache atau Redis, dengan invalidasi saat produk dibuat, diubah, atau dihapus
+- OpenTelemetry untuk request ASP.NET Core, exporter console di Development dan OTLP bila endpoint dikonfigurasi
+- Health check database pada `GET /health`, architecture test, dan integration test untuk fitur v2
+
+### Catatan
+
+- **Belum terverifikasi runtime.** Build, test, migrasi, dan docker compose v2 belum dijalankan di lingkungan pengembangan ini karena dotnet CLI tidak tersedia. Jangan klaim CI hijau, test lolos, atau production-ready terbukti sebelum verifikasi di laptop selesai.
+- Merge ke `main` dan rilis v2.0.0 menunggu verifikasi tersebut. Lihat [docs/MIGRASI_V2.md](docs/MIGRASI_V2.md).
+
 ## [1.0.0] - 2026-12-08
 
 Rilis stabil pertama NusaStarter — template API .NET yang siap dipakai untuk memulai proyek baru dalam 10 menit, tanpa setup auth, role, dan validasi dari nol lagi.
