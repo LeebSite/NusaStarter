@@ -127,3 +127,13 @@ docker compose --profile postgres up
 Untuk benar-benar memakai PostgreSQL dari API, set `DATABASE_PROVIDER=PostgreSql` dan ganti `ConnectionStrings__DefaultConnection` pada service `api` di `docker-compose.yml` ke format PostgreSQL dengan host `postgres`.
 
 Migrasi EF Core terpisah per provider. Migrasi yang dibuat untuk SQL Server tidak dipakai untuk PostgreSQL, begitu juga sebaliknya. Saat berganti provider, buat migrasi awal baru untuk provider tujuan, misalnya dengan folder output migrasi khusus provider tersebut, lalu jalankan `dotnet ef database update`. Jangan mencampur file migrasi dua provider dalam satu folder tanpa strategi yang jelas.
+
+## Email dan auth di v2
+
+Konfigurasi email ada di bagian `Email` pada appsettings: `Host`, `Port`, `Username`, `Password`, `From`, dan `UseSsl`. Isi password lewat environment, misalnya `Email__Password`, jangan commit password asli. Bila `Email:Host` kosong, email hanya dicatat di log dan aplikasi tetap jalan, cocok untuk development lokal.
+
+Endpoint baru: `POST /api/auth/resend-confirmation`, `POST /api/auth/confirm-email`, `POST /api/auth/forgot-password`, dan `POST /api/auth/reset-password`. Respons kirim ulang dan lupa password selalu generik supaya tidak membocorkan apakah email terdaftar.
+
+Isi `App:BaseUrl` bila frontend punya halaman konfirmasi dan reset password, misalnya `http://localhost:3000`. Bila kosong, isi email berisi token yang bisa dikirim client ke endpoint di atas.
+
+`Auth:RequireEmailConfirmation` default `false`. Bila diubah menjadi `true`, pengguna yang emailnya belum terkonfirmasi tidak bisa login. Aktifkan hanya setelah pengiriman email benar-benar jalan.

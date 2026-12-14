@@ -1,6 +1,8 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using NusaStarter.Application.Common.Interfaces;
 using NusaStarter.Application.Common.Models;
 using NusaStarter.Application.Common.Permissions;
@@ -26,13 +28,22 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Au
     private readonly ITokenService _tokens;
     private readonly IAppDbContext _db;
     private readonly IDateTimeService _clock;
+    private readonly IEmailService _email;
+    private readonly IConfiguration _config;
+    private readonly ILogger<RegisterCommandHandler> _logger;
 
-    public RegisterCommandHandler(UserManager<AppUser> users, ITokenService tokens, IAppDbContext db, IDateTimeService clock)
+    public RegisterCommandHandler(
+        UserManager<AppUser> users, ITokenService tokens, IAppDbContext db,
+        IDateTimeService clock, IEmailService email, IConfiguration config,
+        ILogger<RegisterCommandHandler> logger)
     {
         _users = users;
         _tokens = tokens;
         _db = db;
         _clock = clock;
+        _email = email;
+        _config = config;
+        _logger = logger;
     }
 
     public async Task<Result<AuthResponse>> Handle(RegisterCommand request, CancellationToken cancellationToken)
@@ -51,6 +62,22 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Au
         }
 
         await _users.AddToRoleAsync(user, "User");
+
+        // Kirim email konfirmasi. Kegagalan kirim tidak menggagalkan
+        // register, pengguna bisa minta kirim ulang.
+        try
+        {
+            var confirmationToken = await _users.GenerateEmailConfirmationTokenAsync(user);
+            var baseUrl = _config["App:BaseUrl"]?.TrimEnd('/');
+            var body = string.IsNullOrWhiteSpace(baseUrl)
+                ? $"<p>Konfirmasi email akun NusaStarter kamu.</p><p>Token: {confirmationToken}</p>"
+                : $"<p>Konfirmasi email akun NusaStarter kamu.</p><p><a href=\"{baseUrl}/confirm-email?email={Uri.EscapeDataString(request.Email)}&token={Uri.EscapeDataString(confirmationToken)}\">Klik tautan ini untuk melanjutkan</a></p>";
+            await _email.SendAsync(request.Email, "Konfirmasi email NusaStarter", body, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Gagal mengirim email konfirmasi ke {Email}.", request.Email);
+        }
 
         var roles = await _users.GetRolesAsync(user);
         var permissions = await PermissionLoader.LoadForRolesAsync(_db, roles, cancellationToken);

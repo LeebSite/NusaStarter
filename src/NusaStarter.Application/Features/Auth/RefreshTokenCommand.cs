@@ -43,7 +43,27 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, R
             .Include(r => r.User)
             .FirstOrDefaultAsync(r => r.Token == hash, cancellationToken);
 
-        if (stored is null || !stored.IsActive)
+        if (stored is null)
+        {
+            return Result<AuthResponse>.Failure(Error.Unauthorized("Refresh token tidak valid."));
+        }
+
+        if (stored.IsRevoked)
+        {
+            // Token yang sudah dicabut dipakai lagi. Ini tanda token
+            // mungkin bocor, jadi cabut semua sesi aktif pengguna ini.
+            var activeTokens = await _db.RefreshTokens
+                .Where(r => r.UserId == stored.UserId && r.RevokedAt == null)
+                .ToListAsync(cancellationToken);
+            foreach (var activeToken in activeTokens)
+            {
+                activeToken.RevokedAt = _clock.UtcNow;
+            }
+            await _db.SaveChangesAsync(cancellationToken);
+            return Result<AuthResponse>.Failure(Error.Unauthorized("Refresh token tidak valid."));
+        }
+
+        if (!stored.IsActive)
         {
             return Result<AuthResponse>.Failure(Error.Unauthorized("Refresh token tidak valid."));
         }

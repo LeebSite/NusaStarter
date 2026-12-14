@@ -128,7 +128,7 @@ public static class SeedData
         var admin = await userManager.FindByEmailAsync(adminEmail);
         if (admin is null)
         {
-            admin = new AppUser { UserName = adminEmail, Email = adminEmail, FullName = "Administrator" };
+            admin = new AppUser { UserName = adminEmail, Email = adminEmail, FullName = "Administrator", EmailConfirmed = true };
             var created = await userManager.CreateAsync(admin, adminPassword);
             if (created.Succeeded)
             {
