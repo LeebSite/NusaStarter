@@ -25,7 +25,7 @@ public static class SeedData
     {
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        if (db.Database.IsInMemory())
+        if (db.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory")
         {
             await db.Database.EnsureCreatedAsync();
         }
