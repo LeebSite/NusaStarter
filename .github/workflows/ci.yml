@@ -18,3 +18,6 @@ jobs:
         run: dotnet build NusaStarter.sln -c Release --no-restore
       - name: Test
         run: dotnet test NusaStarter.sln -c Release --no-build
+        env:
+          Jwt__Secret: ci-dummy-secret-minimal-32-karakter-123456
+          SEED_ADMIN_PASSWORD: Admin123!
