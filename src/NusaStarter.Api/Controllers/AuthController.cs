@@ -46,6 +46,47 @@ public class AuthController : ControllerBase
             : StatusCode(result.Error!.StatusCode, new { result.Error.Code, result.Error.Message });
     }
 
+    [HttpPost("resend-confirmation")]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> ResendConfirmation(
+        [FromBody] ResendConfirmationEmailCommand command, CancellationToken ct)
+    {
+        var result = await _sender.Send(command, ct);
+        return result.IsSuccess
+            ? Ok(new { message = "Bila email terdaftar dan belum terkonfirmasi, tautan konfirmasi sudah dikirim." })
+            : StatusCode(result.Error!.StatusCode, new { result.Error.Code, result.Error.Message });
+    }
+
+    [HttpPost("confirm-email")]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailCommand command, CancellationToken ct)
+    {
+        var result = await _sender.Send(command, ct);
+        return result.IsSuccess
+            ? Ok(new { message = "Email berhasil dikonfirmasi." })
+            : StatusCode(result.Error!.StatusCode, new { result.Error.Code, result.Error.Message });
+    }
+
+    [HttpPost("forgot-password")]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordCommand command, CancellationToken ct)
+    {
+        var result = await _sender.Send(command, ct);
+        return result.IsSuccess
+            ? Ok(new { message = "Bila email terdaftar, tautan reset password sudah dikirim." })
+            : StatusCode(result.Error!.StatusCode, new { result.Error.Code, result.Error.Message });
+    }
+
+    [HttpPost("reset-password")]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordCommand command, CancellationToken ct)
+    {
+        var result = await _sender.Send(command, ct);
+        return result.IsSuccess
+            ? Ok(new { message = "Password berhasil diatur ulang." })
+            : StatusCode(result.Error!.StatusCode, new { result.Error.Code, result.Error.Message });
+    }
+
     [HttpPost("logout")]
     public async Task<IActionResult> Logout([FromBody] LogoutCommand command, CancellationToken ct)
     {

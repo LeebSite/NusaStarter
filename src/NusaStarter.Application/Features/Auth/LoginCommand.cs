@@ -1,6 +1,7 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using NusaStarter.Application.Common.Interfaces;
 using NusaStarter.Application.Common.Models;
 using NusaStarter.Application.Common.Permissions;
@@ -25,13 +26,17 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, Result<AuthResp
     private readonly ITokenService _tokens;
     private readonly IAppDbContext _db;
     private readonly IDateTimeService _clock;
+    private readonly IConfiguration _config;
 
-    public LoginCommandHandler(UserManager<AppUser> users, ITokenService tokens, IAppDbContext db, IDateTimeService clock)
+    public LoginCommandHandler(
+        UserManager<AppUser> users, ITokenService tokens, IAppDbContext db,
+        IDateTimeService clock, IConfiguration config)
     {
         _users = users;
         _tokens = tokens;
         _db = db;
         _clock = clock;
+        _config = config;
     }
 
     public async Task<Result<AuthResponse>> Handle(LoginCommand request, CancellationToken cancellationToken)
@@ -46,6 +51,14 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, Result<AuthResp
         if (!valid)
         {
             return Result<AuthResponse>.Failure(Error.Unauthorized("Email atau password salah."));
+        }
+
+        // Default false supaya pengguna lama tidak terkunci tiba-tiba.
+        // Aktifkan Auth:RequireEmailConfirmation bila email sudah siap.
+        var requireConfirmation = bool.TryParse(_config["Auth:RequireEmailConfirmation"], out var required) && required;
+        if (requireConfirmation && !user.EmailConfirmed)
+        {
+            return Result<AuthResponse>.Failure(Error.Unauthorized("Email belum dikonfirmasi."));
         }
 
         var roles = await _users.GetRolesAsync(user);

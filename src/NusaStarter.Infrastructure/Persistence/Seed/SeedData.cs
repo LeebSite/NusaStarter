@@ -25,7 +25,7 @@ public static class SeedData
     {
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        if (db.Database.IsInMemory())
+        if (db.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory")
         {
             await db.Database.EnsureCreatedAsync();
         }
@@ -128,7 +128,7 @@ public static class SeedData
         var admin = await userManager.FindByEmailAsync(adminEmail);
         if (admin is null)
         {
-            admin = new AppUser { UserName = adminEmail, Email = adminEmail, FullName = "Administrator" };
+            admin = new AppUser { UserName = adminEmail, Email = adminEmail, FullName = "Administrator", EmailConfirmed = true };
             var created = await userManager.CreateAsync(admin, adminPassword);
             if (created.Succeeded)
             {

@@ -1,0 +1,31 @@
+name: Smoke Test Runtime
+on:
+  push:
+    branches: [main, feat/v2]
+  workflow_dispatch:
+jobs:
+  smoke:
+    name: Smoke docker compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bangun dan jalankan docker compose
+        run: docker compose up -d --build api sqlserver
+      - name: Tunggu API sehat
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:5000/health; then echo "API sehat"; exit 0; fi
+            sleep 5
+          done
+          echo "API tidak sehat setelah 5 menit"; exit 1
+      - name: Login admin demo
+        run: |
+          curl -fsS -X POST http://localhost:5000/api/auth/login -H "Content-Type: application/json" -d '{"email":"admin@demo.id","password":"Admin123!"}' | grep -q -i "token"
+          echo "Login admin demo berhasil"
+      - name: Log saat gagal
+        if: failure()
+        run: docker compose logs --tail=200
+      - name: Matikan docker compose
+        if: always()
+        run: docker compose down -v

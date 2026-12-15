@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
+using OpenTelemetry.Trace;
 
 namespace NusaStarter.Api.DependencyInjection;
 
@@ -14,7 +15,24 @@ public static class DependencyInjection
         services.AddControllers();
         services.AddEndpointsApiExplorer();
         services.AddOpenApi();
-        services.AddHealthChecks();
+        // Health check database didaftarkan di Infrastructure.
+        // OpenTelemetry: console exporter di Development,
+        // OTLP bila OpenTelemetry:OtlpEndpoint diisi.
+        services.AddOpenTelemetry()
+            .WithTracing(tracing =>
+            {
+                tracing.AddAspNetCoreInstrumentation();
+                if (isDevelopment)
+                {
+                    tracing.AddConsoleExporter();
+                }
+
+                var otlpEndpoint = config["OpenTelemetry:OtlpEndpoint"];
+                if (!string.IsNullOrWhiteSpace(otlpEndpoint))
+                {
+                    tracing.AddOtlpExporter(options => options.Endpoint = new Uri(otlpEndpoint));
+                }
+            });
 
         // CORS dari konfigurasi "Cors:AllowedOrigins".
         // Di Development, kalau daftarnya kosong, baru dilonggarkan
@@ -42,14 +60,18 @@ public static class DependencyInjection
         // "login" dipakai Login dan Refresh, "register" untuk Register.
         services.AddRateLimiter(options =>
         {
-            options.AddFixedWindowLimiter("login", limiter => limiter
-                .PermitLimit = 5
-                .Window = TimeSpan.FromMinutes(1)
-                .QueueLimit = 0);
-            options.AddFixedWindowLimiter("register", limiter => limiter
-                .PermitLimit = 5
-                .Window = TimeSpan.FromMinutes(1)
-                .QueueLimit = 0);
+            options.AddFixedWindowLimiter("login", limiter =>
+            {
+                limiter.PermitLimit = 5;
+                limiter.Window = TimeSpan.FromMinutes(1);
+                limiter.QueueLimit = 0;
+            });
+            options.AddFixedWindowLimiter("register", limiter =>
+            {
+                limiter.PermitLimit = 5;
+                limiter.Window = TimeSpan.FromMinutes(1);
+                limiter.QueueLimit = 0;
+            });
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         });
 

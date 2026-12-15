@@ -20,13 +20,31 @@ public static class DependencyInjection
         var connectionString = config.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection belum dikonfigurasi.");
 
+        // Provider database dipilih lewat Database:Provider.
+        // Default SqlServer, perilaku v1 tidak berubah.
+        // Isi PostgreSql untuk memakai PostgreSQL dengan
+        // ConnectionStrings:DefaultConnection format PostgreSQL.
+        var databaseProvider = config["Database:Provider"] ?? "SqlServer";
         services.AddDbContext<AppDbContext>(options =>
-            // Default: SQL Server.
-            // Untuk PostgreSQL: ganti baris di bawah dengan
-            // options.UseNpgsql(connectionString)
-            // dan tambah package Npgsql.EntityFrameworkCore.PostgreSQL.
-            options.UseSqlServer(connectionString, b =>
-                b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)));
+        {
+            if (databaseProvider.Equals("PostgreSql", StringComparison.OrdinalIgnoreCase)
+                || databaseProvider.Equals("Postgres", StringComparison.OrdinalIgnoreCase)
+                || databaseProvider.Equals("Npgsql", StringComparison.OrdinalIgnoreCase))
+            {
+                options.UseNpgsql(connectionString, b =>
+                    b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName));
+            }
+            else if (databaseProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
+            {
+                options.UseSqlServer(connectionString, b =>
+                    b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName));
+            }
+            else
+            {
+                throw new InvalidOperationException(
+                    $"Database:Provider '{databaseProvider}' tidak dikenal. Pakai SqlServer atau PostgreSql.");
+            }
+        });
 
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
 
@@ -90,6 +108,30 @@ public static class DependencyInjection
         services.AddSingleton<IDateTimeService, DateTimeService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IEmailService, SmtpEmailService>();
+        services.AddScoped<IFileStorageService, LocalFileStorageService>();
+
+        services.AddSingleton<BackgroundJobQueue>();
+        services.AddSingleton<IBackgroundJobQueue>(sp => sp.GetRequiredService<BackgroundJobQueue>());
+        services.AddHostedService<BackgroundJobWorker>();
+
+        // Redis bila dikonfigurasi, kalau tidak pakai memory cache.
+        var redisConnection = config.GetConnectionString("Redis");
+        if (!string.IsNullOrWhiteSpace(redisConnection))
+        {
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = redisConnection;
+                options.InstanceName = "NusaStarter:";
+            });
+        }
+        else
+        {
+            services.AddDistributedMemoryCache();
+        }
+        services.AddSingleton<ICacheService, CacheService>();
+        services.AddHealthChecks()
+            .AddDbContextCheck<AppDbContext>("database");
 
         return services;
     }

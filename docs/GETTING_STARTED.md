@@ -110,3 +110,48 @@ Test unit memakai xUnit + FluentAssertions. Test integration memakai `WebApplica
 - **`Jwt:Secret belum dikonfigurasi`:** isi `Jwt:Secret` di `appsettings.Development.json` atau environment `Jwt__Secret` dengan string acak minimal 32 karakter.
 - **Request dari frontend ditolak CORS:** isi `Cors:AllowedOrigins` di `appsettings.Development.json` dengan origin frontend-mu (misal `http://localhost:3000`). Di Development, kalau daftar origin kosong, API mengizinkan semua origin — di luar Development, daftar kosong berarti tidak ada origin yang diizinkan.
 - **Seed gagal `Password admin seed belum diisi`:** isi environment `SEED_ADMIN_PASSWORD` atau `Seed:AdminPassword` di konfigurasi. Password demo `Admin123!` hanya berlaku di Development.
+
+## Provider database di v2
+
+Sejak v2, provider dipilih lewat konfigurasi `Database:Provider`, tanpa mengubah kode:
+
+- `SqlServer` adalah default. Connection string contoh: `Server=localhost,1433;Database=NusaStarterDb;User Id=sa;Password=...`
+- `PostgreSql` memakai Npgsql. Connection string contoh: `Host=localhost;Port=5432;Database=NusaStarterDb;Username=postgres;Password=...`
+
+Di Docker Compose, SQL Server tetap yang berjalan secara default. PostgreSQL tersedia sebagai profile opsional:
+
+```bash
+docker compose --profile postgres up
+```
+
+Untuk benar-benar memakai PostgreSQL dari API, set `DATABASE_PROVIDER=PostgreSql` dan ganti `ConnectionStrings__DefaultConnection` pada service `api` di `docker-compose.yml` ke format PostgreSQL dengan host `postgres`.
+
+Migrasi EF Core terpisah per provider. Migrasi yang dibuat untuk SQL Server tidak dipakai untuk PostgreSQL, begitu juga sebaliknya. Saat berganti provider, buat migrasi awal baru untuk provider tujuan, misalnya dengan folder output migrasi khusus provider tersebut, lalu jalankan `dotnet ef database update`. Jangan mencampur file migrasi dua provider dalam satu folder tanpa strategi yang jelas.
+
+## Email dan auth di v2
+
+Konfigurasi email ada di bagian `Email` pada appsettings: `Host`, `Port`, `Username`, `Password`, `From`, dan `UseSsl`. Isi password lewat environment, misalnya `Email__Password`, jangan commit password asli. Bila `Email:Host` kosong, email hanya dicatat di log dan aplikasi tetap jalan, cocok untuk development lokal.
+
+Endpoint baru: `POST /api/auth/resend-confirmation`, `POST /api/auth/confirm-email`, `POST /api/auth/forgot-password`, dan `POST /api/auth/reset-password`. Respons kirim ulang dan lupa password selalu generik supaya tidak membocorkan apakah email terdaftar.
+
+Isi `App:BaseUrl` bila frontend punya halaman konfirmasi dan reset password, misalnya `http://localhost:3000`. Bila kosong, isi email berisi token yang bisa dikirim client ke endpoint di atas.
+
+`Auth:RequireEmailConfirmation` default `false`. Bila diubah menjadi `true`, pengguna yang emailnya belum terkonfirmasi tidak bisa login. Aktifkan hanya setelah pengiriman email benar-benar jalan.
+
+## Upload file, background job, dan cache di v2
+
+Upload file tersedia di `POST /api/files/upload` dengan form-data field `file`, wajib login. Implementasi bawaan menyimpan ke folder lokal dari `Storage:LocalPath`, dengan batas `Storage:MaxSizeMb` dan daftar `Storage:AllowedExtensions`. Nama file selalu dibuat baru memakai GUID.
+
+Untuk S3-compatible, konfigurasi contoh ada di `Storage:S3` (`Endpoint`, `Bucket`, `AccessKey`, `SecretKey`, `Region`). Implementasi S3 belum disertakan di v2 ini. Buat class baru yang mengimplementasikan `IFileStorageService`, lalu ganti registrasi di Infrastructure DependencyInjection. Jangan isi secret S3 asli di appsettings yang ter-commit, pakai environment.
+
+Background job memakai antrean `Channel` dan hosted service, tanpa package tambahan. Contohnya `POST /api/jobs/example` wajib login. Untuk job terjadwal, retry, dan dashboard, naikkan implementasi `IBackgroundJobQueue` ke Hangfire atau Quartz.
+
+Cache memakai `ICacheService`. Bila `ConnectionStrings:Redis` kosong, aplikasi memakai memory cache. Bila diisi, misalnya `localhost:6379`, aplikasi memakai Redis. Daftar Products di-cache satu menit dan dibersihkan saat produk dibuat, diubah, atau dihapus.
+
+## Observability di v2
+
+OpenTelemetry menginstrumentasikan request ASP.NET Core. Di Development, trace ditulis ke console. Untuk mengirim trace ke collector, isi `OpenTelemetry:OtlpEndpoint`, misalnya `http://localhost:4317`, lewat appsettings atau environment `OpenTelemetry__OtlpEndpoint`.
+
+Endpoint `GET /health` sekarang memeriksa database lewat DbContext, bukan hanya memastikan proses aplikasi hidup.
+
+Test arsitektur memeriksa arah dependensi assembly: Domain tidak bergantung ke layer lain, Application tidak bergantung ke Infrastructure dan Api. Integration test fitur v2 memakai database InMemory, email log-only, memory cache, dan folder upload sementara, jadi tidak butuh SMTP, Redis, atau S3 sungguhan. Testcontainers untuk database nyata belum ditambahkan dan dicatat sebagai pekerjaan berikutnya setelah build dan test dasar terbukti hijau.
