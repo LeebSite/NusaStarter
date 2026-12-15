@@ -45,14 +45,18 @@ public class V2UploadAndCacheTests : IClassFixture<CustomWebApplicationFactory>
         var token = await LoginAdminAsync();
 
         using var form = new MultipartFormDataContent();
-        form.Add(new ByteArrayContent(Encoding.UTF8.GetBytes("halo")), "file", "catatan.txt");
+        var fileContent = new ByteArrayContent(Encoding.UTF8.GetBytes("halo"));
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue("text/plain");
+        form.Add(fileContent, "file", "catatan.txt");
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/files/upload") { Content = form };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var response = await _client.SendAsync(request);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 
         using var badForm = new MultipartFormDataContent();
-        badForm.Add(new ByteArrayContent(Encoding.UTF8.GetBytes("halo")), "file", "program.exe");
+        var badContent = new ByteArrayContent(Encoding.UTF8.GetBytes("halo"));
+        badContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+        badForm.Add(badContent, "file", "program.exe");
         var badRequest = new HttpRequestMessage(HttpMethod.Post, "/api/files/upload") { Content = badForm };
         badRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var badResponse = await _client.SendAsync(badRequest);

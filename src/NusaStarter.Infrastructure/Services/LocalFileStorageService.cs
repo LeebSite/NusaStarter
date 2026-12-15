@@ -31,8 +31,11 @@ public class LocalFileStorageService : IFileStorageService
         }
 
         var extension = Path.GetExtension(originalFileName).ToLowerInvariant();
-        var allowed = _config.GetSection("Storage:AllowedExtensions").Get<string[]>()
-            ?? [".jpg", ".jpeg", ".png", ".webp", ".pdf", ".txt"];
+        var allowed = _config.GetSection("Storage:AllowedExtensions").Get<string[]>();
+        if (allowed is null || allowed.Length == 0)
+        {
+            allowed = [".jpg", ".jpeg", ".png", ".webp", ".pdf", ".txt"];
+        }
         if (!allowed.Contains(extension, StringComparer.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException("Ekstensi file tidak diizinkan.");
