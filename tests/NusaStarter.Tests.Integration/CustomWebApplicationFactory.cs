@@ -36,7 +36,9 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
             services.RemoveAll<AppDbContext>();
-            services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase("TestDb"));
+            // Nama database unik per factory agar seeding antar test class paralel tidak bentrok.
+            var databaseName = $"TestDb-{Guid.NewGuid()}";
+            services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(databaseName));
         });
     }
 }
