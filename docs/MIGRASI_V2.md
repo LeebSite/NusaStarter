@@ -1,6 +1,6 @@
 # Panduan Migrasi ke NusaStarter v2
 
-Dokumen ini untuk branch `feat/v2`. Versi 2.0.0 belum di-merge ke `main` dan belum dirilis. Rilis stabil yang sudah terbit tetap v1.0.0.
+Dokumen ini untuk migrasi dari v1.0.0 ke v2.0.0 yang dirilis 15 Desember 2026.
 
 ## Ringkasan perubahan
 

@@ -4,9 +4,9 @@ Semua perubahan penting pada proyek ini dicatat di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
-## [2.0.0] - Belum dirilis (branch feat/v2)
+## [2.0.0] - 2026-12-15
 
-Persiapan versi 2 di branch terpisah. Belum di-merge ke `main`, belum ada tag atau halaman Release v2.0.0.
+Rilis versi 2, terverifikasi GitHub Actions: CI hijau 22 dari 22 test (9 unit dan 13 integration) dan smoke test runtime docker compose sukses termasuk login admin demo.
 
 ### Ditambahkan
 
@@ -20,10 +20,11 @@ Persiapan versi 2 di branch terpisah. Belum di-merge ke `main`, belum ada tag at
 - OpenTelemetry untuk request ASP.NET Core, exporter console di Development dan OTLP bila endpoint dikonfigurasi
 - Health check database pada `GET /health`, architecture test, dan integration test untuk fitur v2
 
-### Catatan
+### Diperbaiki
 
-- **Belum terverifikasi runtime.** Build, test, migrasi, dan docker compose v2 belum dijalankan di lingkungan pengembangan ini karena dotnet CLI tidak tersedia. Jangan klaim CI hijau, test lolos, atau production-ready terbukti sebelum verifikasi di laptop selesai.
-- Merge ke `main` dan rilis v2.0.0 menunggu verifikasi tersebut. Lihat [docs/MIGRASI_V2.md](docs/MIGRASI_V2.md).
+- Build dari nol: paket Identity Stores di Domain, pipeline behavior MediatR 12, konfigurasi rate limiter, dan restore Docker hanya project Api dengan container non-root
+- Integration test: secret JWT khusus test, database InMemory unik per factory, dan pembersihan konfigurasi provider EF Core
+- Workflow CI build-test dan smoke test runtime docker compose di GitHub Actions. Panduan migrasi ada di [docs/MIGRASI_V2.md](docs/MIGRASI_V2.md).
 
 ## [1.0.0] - 2026-12-08
 

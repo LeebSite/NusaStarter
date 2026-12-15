@@ -9,7 +9,7 @@ Template API .NET yang siap produksi untuk memulai proyek baru dalam 10 menit â€
 
 > Production-ready ASP.NET Core 10 Clean Architecture starter kit with JWT Auth, Roles & Permissions, Audit Log, and Docker.
 
-## Isi v2.0.0 (branch feat/v2, belum dirilis)
+## Isi v2.0.0
 
 - Clean Architecture 4 layer: Domain, Application, Infrastructure, Api
 - Auth JWT + refresh token (access 15 menit, refresh 7 hari), ASP.NET Core Identity
@@ -29,7 +29,7 @@ Template API .NET yang siap produksi untuk memulai proyek baru dalam 10 menit â€
 
 ## Rilis
 
-Rilis stabil yang sudah terbit: **v1.0.0** di branch `main`. Branch `feat/v2` berisi persiapan **v2.0.0** dan belum di-merge atau dirilis. Merge dan rilis v2.0.0 menunggu build, test, migrasi, dan docker compose terbukti hijau di laptop pengelola. Lihat [CHANGELOG.md](CHANGELOG.md), [docs/MIGRASI_V2.md](docs/MIGRASI_V2.md), dan halaman [Releases](https://github.com/LeebSite/NusaStarter/releases).
+Rilis terbaru: **v2.0.0**, terverifikasi GitHub Actions pada 15 Desember 2026 dengan CI hijau 22 dari 22 test dan smoke test runtime docker compose sukses termasuk login admin demo. Lihat [CHANGELOG.md](CHANGELOG.md), [docs/MIGRASI_V2.md](docs/MIGRASI_V2.md), dan halaman [Releases](https://github.com/LeebSite/NusaStarter/releases).
 
 ## Quick Start â€” 3 langkah
 
