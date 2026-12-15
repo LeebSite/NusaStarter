@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
+COPY Directory.Build.props global.json ./
 COPY src/NusaStarter.Domain/NusaStarter.Domain.csproj src/NusaStarter.Domain/
 COPY src/NusaStarter.Application/NusaStarter.Application.csproj src/NusaStarter.Application/
 COPY src/NusaStarter.Infrastructure/NusaStarter.Infrastructure.csproj src/NusaStarter.Infrastructure/
