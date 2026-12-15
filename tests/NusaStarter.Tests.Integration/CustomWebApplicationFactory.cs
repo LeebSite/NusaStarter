@@ -11,18 +11,6 @@ namespace NusaStarter.Tests.Integration;
 
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
-    public CustomWebApplicationFactory()
-    {
-        // Secret JWT dibaca AddInfrastructure saat Program jalan, sebelum
-        // ConfigureAppConfiguration di bawah diterapkan ke host. Lewat
-        // environment variable, secret yang sama terbaca sejak awal oleh
-        // validasi token maupun TokenService yang menandatangani token.
-        Environment.SetEnvironmentVariable(
-            "Jwt__Secret", "TEST_SECRET_MIN_32_CHARACTERS_LONG_FOR_INTEGRATION_ONLY_123456");
-        Environment.SetEnvironmentVariable("Jwt__Issuer", "NusaStarter");
-        Environment.SetEnvironmentVariable("Jwt__Audience", "NusaStarter");
-    }
-
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -48,9 +36,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
             services.RemoveAll<AppDbContext>();
-            // Nama database unik per factory agar seeding antar test class paralel tidak bentrok.
-            var databaseName = $"TestDb-{Guid.NewGuid()}";
-            services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(databaseName));
+            services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase("TestDb"));
         });
     }
 }
