@@ -4,6 +4,7 @@
 [![Version: 2.0.0](https://img.shields.io/badge/version-2.0.0-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Build](https://github.com/LeebSite/NusaStarter/actions/workflows/ci.yml/badge.svg)](https://github.com/LeebSite/NusaStarter/actions/workflows/ci.yml)
+[![Smoke Test Runtime](https://github.com/LeebSite/NusaStarter/actions/workflows/smoke.yml/badge.svg)](https://github.com/LeebSite/NusaStarter/actions/workflows/smoke.yml)
 
 Template API .NET yang siap produksi untuk memulai proyek baru dalam 10 menit — tanpa setup auth, role, dan validasi dari nol lagi.
 
